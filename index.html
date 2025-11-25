@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AquaIca – El juego del equilibrio hídrico</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0288d1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💧</text></svg>">
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: linear-gradient(to bottom, #e0f7fa, #b3e5fc);
+      margin: 0; padding: 12px;
+      color: #01579b;
+    }
+    .container {
+      max-width: 850px; margin: 0 auto;
+      background: white; border-radius: 16px;
+      padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center; color: #0288d1; margin-top: 0;
+    }
+    .tabs {
+      display: flex; justify-content: space-around;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 10px 16px; border: none;
+      background: #e1f5fe; color: #0288d1;
+      border-radius: 8px; cursor: pointer;
+      font-weight: bold;
+    }
+    .tab-btn.active { background: #0288d1; color: white; }
+    .level { display: none; }
+    .level.active { display: block; animation: fadeIn 0.5s; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .story, .feedback, .badge {
+      padding: 14px; border-radius: 12px; margin: 16px 0;
+    }
+    .story { background: #e1f5fe; }
+    .feedback.success { background: #c8e6c9; color: #2e7d32; }
+    .feedback.error { background: #ffcdd2; color: #c62828; }
+    .badge { background: #fff8e1; color: #ff8f00; text-align: center; font-weight: bold; }
+    input[type="number"] {
+      width: 80px; padding: 8px; font-size: 18px;
+      text-align: center; border: 2px solid #4fc3f7;
+      border-radius: 8px;
+    }
+    button { 
+      display: block; margin: 16px auto;
+      padding: 10px 24px; font-size: 16px;
+      background: #0288d1; color: white;
+      border: none; border-radius: 8px; cursor: pointer;
+    }
+    .stats {
+      text-align: center; font-size: 14px; color: #546e7a;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .tab-btn { margin: 4px; font-size: 14px; padding: 8px 12px; }
+      input[type="number"] { width: 70px; font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💧 AquaIca – El juego del equilibrio hídrico</h1>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showLevel(1)">Nivel 1</button>
+      <button class="tab-btn" onclick="showLevel(2)">Nivel 2</button>
+      <button class="tab-btn" onclick="showLevel(3)">Nivel 3</button>
+      <button class="tab-btn" onclick="showLevel(4)">Nivel 4</button>
+    </div>
+
+    <div id="badges" class="badge" style="display:none;">🎉 ¡Insignia desbloqueada!</div>
+
+    <div id="level1" class="level active">
+      <div class="story">
+        <p><strong>Familia en San Martín</strong>: Cocina = x, Aseo = x+10, Limpieza = 2x, Riego = x–5. Total: 140 L.</p>
+      </div>
+      <div style="text-align:center;">
+        <p>5x + <input type="number" id="l1c" placeholder="?"> = 140</p>
+        <p>x = <input type="number" id="l1x" placeholder="?"></p>
+        <button onclick="checkLevel(1)">Verificar</button>
+      </div>
+      <div id="fb1" class="feedback"></div>
+      <div class="stats">Intentos: <span id="attempts1">0</span></div>
+    </div>
+
+    <div id="level2" class="level">
+      <div class="story">
+        <p><strong>Escuela secundaria</strong>: 3 aulas usan <em>2(x + 5)</em> litros cada una. Total: 120 L.</p>
+      </div>
+      <div style="text-align:center;">
+        <p>Ecuación: <input type="text" id="l2eq" placeholder="Ej: 6x+30=120" size="12"></p>
+        <p>x = <input type="number" id="l2x" placeholder="?"></p>
+        <button onclick="checkLevel(2)">Verificar</button>
+      </div>
+      <div id="fb2" class="feedback"></div>
+      <div class="stats">Intentos: <span id="attempts2">0</span></div>
+    </div>
+
+    <div id="level3" class="level">
+      <div class="story">
+        <p><strong>Huerto escolar</strong>: Necesitas al menos 80 L. Tienes <em>3x + 20</em>. ¿Cuál es el mínimo x?</p>
+      </div>
+      <div style="text-align:center;">
+        <p>3x + 20 ≥ 80 → x ≥ <input type="number" id="l3x" placeholder="?"></p>
+        <button onclick="checkLevel(3)">Verificar</button>
+      </div>
+      <div id="fb3" class="feedback"></div>
+      <div class="stats">Intentos: <span id="attempts3">0</span></div>
+    </div>
+
+    <div id="level4" class="level">
+      <div class="story">
+        <p><strong>Comunidad</strong>: Familia (x) + Escuela (2x+10) ≤ 200 L. Además, x ≥ 40.</p>
+      </div>
+      <div style="text-align:center;">
+        <p>¿Cuál es el valor máximo de x que cumple ambas condiciones?</p>
+        <p>x = <input type="number" id="l4x" placeholder="?"></p>
+        <button onclick="checkLevel(4)">Verificar</button>
+      </div>
+      <div id="fb4" class="feedback"></div>
+      <div class="stats">Intentos: <span id="attempts4">0</span></div>
+    </div>
+  </div>
+
+  <script>
+    const gameState = { attempts: [0,0,0,0], completed: [false,false,false,false] };
+
+    function showLevel(n) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`level${i}`).classList.toggle('active', i === n);
+        document.querySelector(`.tab-btn:nth-child(${i})`).classList.toggle('active', i === n);
+      }
+    }
+
+    function checkLevel(level) {
+      let correct = false;
+      let msg = "";
+      const fb = document.getElementById(`fb${level}`);
+      const attemptsEl = document.getElementById(`attempts${level}`);
+      gameState.attempts[level-1]++;
+      attemptsEl.textContent = gameState.attempts[level-1];
+
+      switch(level) {
+        case 1:
+          const c1 = parseFloat(document.getElementById('l1c').value);
+          const x1 = parseFloat(document.getElementById('l1x').value);
+          correct = (c1 === 5 && x1 === 27);
+          msg = correct ? "¡Correcto! Cocina: 27L, Aseo: 37L, Limpieza: 54L, Riego: 22L." : 
+                 "Revisa: +10 –5 = +5, y 5x + 5 = 140 → x = 27.";
+          break;
+        case 2:
+          const eq2 = document.getElementById('l2eq').value.trim();
+          const x2 = parseFloat(document.getElementById('l2x').value);
+          correct = (eq2 === "6x+30=120" && x2 === 15);
+          msg = correct ? "¡Bien! Cada aula usa 40 L (2(15+5)=40)." : 
+                 "Intenta: 2(x+5) = 2x+10. Luego ×3 → 6x+30=120 → x=15.";
+          break;
+        case 3:
+          const x3 = parseFloat(document.getElementById('l3x').value);
+          correct = (x3 >= 20);
+          msg = correct ? "¡Sí! 3(20)+20=80 → suficiente agua." : 
+                 "Resuelve: 3x ≥ 60 → x ≥ 20.";
+          break;
+        case 4:
+          const x4 = parseFloat(document.getElementById('l4x').value);
+          correct = (x4 <= 63 && x4 >= 40);
+          msg = correct ? "¡Perfecto! x=63. Total: 63 + (2·63+10) = 199 ≤ 200." : 
+                 "Despeja: 3x+10 ≤ 200 → x ≤ 63.33. Máx entero: 63. Pero x ≥ 40.";
+          break;
+      }
+
+      fb.className = "feedback " + (correct ? "success" : "error");
+      fb.textContent = msg;
+      if (correct && !gameState.completed[level-1]) {
+        gameState.completed[level-1] = true;
+        showBadge(`¡Nivel ${level} completado! 🌊`);
+      }
+    }
+
+    function showBadge(text) {
+      const badge = document.getElementById('badges');
+      badge.textContent = text;
+      badge.style.display = 'block';
+      setTimeout(() => badge.style.display = 'none', 3000);
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW registrado:', reg.scope))
+          .catch(err => console.log('Error al registrar SW:', err));
+      });
+    }
+  </script>
+</body>
+</html>
